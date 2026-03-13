@@ -1,19 +1,22 @@
 import * as SQLite from 'expo-sqlite';
 
-const db = SQLite.openDatabaseSync('academia.db');
+export const db = SQLite.openDatabaseSync('UniversityDB');
 
-export const setupDatabase = () => {
+export const initDB = () => {
   db.execSync(`
+    PRAGMA foreign_keys = ON;
+    
     CREATE TABLE IF NOT EXISTS programs (
-      codigo TEXT PRIMARY KEY NOT NULL,
-      nombre TEXT NOT NULL
+      code TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL CHECK(length(name) <= 50)
     );
+
     CREATE TABLE IF NOT EXISTS students (
-      codigo TEXT PRIMARY KEY NOT NULL,
-      nombre TEXT NOT NULL,
-      correo TEXT NOT NULL,
-      codigo_programa TEXT,
-      FOREIGN KEY (codigo_programa) REFERENCES programs (codigo) ON DELETE CASCADE
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      program_code TEXT,
+      FOREIGN KEY(program_code) REFERENCES programs(code) ON DELETE CASCADE ON UPDATE CASCADE
     );
   `);
 };
